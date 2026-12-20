@@ -1424,7 +1424,7 @@ local game_support = {
         [7213786345] = "da hood vc",
         [16033173781] = "da hood",
         [9825515356] = "hood customs",
-        [97678941908010] = "das hood",
+        [95627948638865] = "das hood",
         [133018602124236] = "der hood",
     },
     aliases = {
