@@ -6540,6 +6540,12 @@ local function EnsureRootInstances()
         MeshChamsFolder.Parent = Workspace
     end
     if not ScreenGui or not ScreenGui.Parent then
+        -- tear down any previous ScreenGui from an earlier execution
+        pcall(function()
+            local old = getgenv().Adderall_UI
+            if old and old.Destroy then old:Destroy() end
+        end)
+
         ScreenGui = Instance.new("ScreenGui")
         ScreenGui.Name = "Adderall"
         ScreenGui.ResetOnSpawn = false
@@ -6555,6 +6561,10 @@ local function EnsureRootInstances()
                 ScreenGui.Parent = LocalPlayer:FindFirstChildOfClass("PlayerGui") or LocalPlayer:WaitForChild("PlayerGui", 2)
             end)
         end
+
+        -- reset the label + line cache so we don't hold refs to a dead GUI
+        PanelLabel = nil
+        PanelLines = {}
     end
 end
 local labelStrokeMap = setmetatable({}, { __mode = "k" })
@@ -6598,7 +6608,9 @@ local function UpdatePanel()
         PanelLabel.AnchorPoint = Vector2.new(0, 0.5)
         PanelLabel.Size = UDim2.new(0, 360, 0, 84)
         PanelLabel.Text = ""
+        PanelLabel.ClipsDescendants = true
         PanelLabel.Parent = ScreenGui
+        PanelLines = {}
         for i = 1, 8 do
             local line = Instance.new("TextLabel")
             line.BackgroundTransparency = 1
@@ -6610,7 +6622,7 @@ local function UpdatePanel()
             line.TextStrokeTransparency = 0
             line.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
             line.RichText = true
-            pcall(ApplyFont, line, "Smallest Pixel-7")
+            pcall(ApplyFont, line, "Smallest Pixel-7", 13)
             line.Parent = PanelLabel
             PanelLines[i] = line
         end
@@ -6683,7 +6695,7 @@ local function UpdatePanel()
     end
     local function setLine(index, text)
         local line = PanelLines[index]
-        if not line then
+        if not line or not line.Parent then
             line = Instance.new("TextLabel")
             line.BackgroundTransparency = 1
             line.Text = ""
@@ -6694,11 +6706,10 @@ local function UpdatePanel()
             line.TextStrokeTransparency = 0
             line.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
             line.RichText = true
-            pcall(ApplyFont, line, panel_font)
             line.Parent = PanelLabel
             PanelLines[index] = line
         end
-        pcall(ApplyFont, line, panel_font)
+        pcall(ApplyFont, line, panel_font, textSize)
         if line.TextSize ~= textSize then
             line.TextSize = textSize
         end
